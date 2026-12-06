@@ -1,0 +1,13 @@
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import ts from 'typescript';
+const source = readFileSync(new URL('../src/types.ts', import.meta.url), 'utf8');
+const {outputText} = ts.transpileModule(source, {compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
+const m = await import('data:text/javascript;base64,'+Buffer.from(outputText).toString('base64'));
+const p = m.sampleProject();
+assert.deepEqual(m.parseProject(JSON.parse(JSON.stringify(p))),p);
+assert.equal(m.apiPayload(p).nodes.some(n=>'x' in n || 'y' in n),false);
+assert.throws(()=>m.parseProject({...p, nodes:[...p.nodes,p.nodes[0]]}));
+assert.throws(()=>m.parseProject({...p, edges:[{...p.edges[0],target:'MISSING'}]}));
+assert.throws(()=>m.parseProject({...p, version:2}));
+console.log('Project serialization checks passed');

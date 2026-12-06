@@ -1,0 +1,12 @@
+import { useState, useEffect, type ReactNode } from 'react';
+export function Num({label,value,onChange,unit,step='any'}:{label:string;value:number;onChange:(n:number)=>void;unit?:string;step?:string|number}){
+ const [draft,setDraft]=useState(String(value));useEffect(()=>setDraft(String(value)),[value]);
+ return <label className="field"><span>{label}{unit&&<small>{unit}</small>}</span><input type="number" step={step} value={draft} onChange={e=>{setDraft(e.target.value);if(e.target.value!==''&&Number.isFinite(Number(e.target.value)))onChange(Number(e.target.value))}} onBlur={()=>setDraft(String(value))}/></label>
+}
+export function Metric({label,value,unit,detail}:{label:string;value:ReactNode;unit?:string;detail?:string}){return <div className="metric"><div className="eyebrow">{label}</div><strong>{value} <small>{unit}</small></strong>{detail&&<span className="muted">{detail}</span>}</div>}
+export function Notice({children,error=false}:{children:ReactNode;error?:boolean}){return <div className={`notice ${error?'error':''}`} role={error?'alert':'status'}>{children}</div>}
+export function Table({headers,rows}:{headers:string[];rows:ReactNode[][]}){return <div className="table-scroll"><table><thead><tr>{headers.map((h,i)=><th key={i}>{h}</th>)}</tr></thead><tbody>{rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}
+export function Plot({series,xLabel,yLabel}:{series:{label:string;color:string;points:{x:number;y:number}[]}[];xLabel:string;yLabel:string}){
+ const pts=series.flatMap(s=>s.points);if(!pts.length)return null;const xmax=Math.max(1,...pts.map(p=>p.x)),ymax=Math.max(1e-9,...pts.map(p=>p.y));const X=(x:number)=>58+x/xmax*500,Y=(y:number)=>230-y/ymax*195;
+ return <div className="plot"><svg viewBox="0 0 590 270" role="img" aria-label={`${yLabel} by ${xLabel}`}>{Array.from({length:5},(_,i)=><g key={i}><line x1="58" x2="558" y1={Y(ymax*i/4)} y2={Y(ymax*i/4)} stroke="#293b50"/><text x="49" y={Y(ymax*i/4)+4} textAnchor="end">{Number((ymax*i/4).toPrecision(3))}</text><text x={X(xmax*i/4)} y="248" textAnchor="middle">{Number((xmax*i/4).toPrecision(3))}</text></g>)}<text x="58" y="18">{yLabel}</text><text x="558" y="265" textAnchor="end">{xLabel}</text>{series.map(s=><polyline key={s.label} points={s.points.map(p=>`${X(p.x)},${Y(p.y)}`).join(' ')} fill="none" stroke={s.color} strokeWidth="2.5"/>)}</svg><div className="legend">{series.map(s=><span key={s.label}><i style={{background:s.color}}/>{s.label}</span>)}</div></div>
+}

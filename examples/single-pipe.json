@@ -1,0 +1,1 @@
+{"fluid":{"density":998.2,"viscosity":0.001002},"nodes":[{"id":"R1","fixed":true,"head":20,"elevation":0},{"id":"J1","fixed":false,"demand_lps":2,"elevation":3}],"edges":[{"id":"P1","source":"R1","target":"J1","kind":"pipe","pipe":{"length":30,"diameter":0.05,"roughness":0.000045,"minor_k":2}}]}
